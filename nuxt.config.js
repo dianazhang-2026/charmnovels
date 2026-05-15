@@ -80,12 +80,29 @@ export default {
     "~/plugins/axios"
   ],
   components: true,
-  buildModules: ["@nuxtjs/style-resources", "@nuxt/image", "@nuxtjs/pwa"],
+  buildModules: ["@nuxtjs/style-resources", "@nuxt/image", "@nuxtjs/pwa", "@nuxtjs/sitemap"],
   css: ["@/assets/css/fonts.css", "@/assets/css/reset.css", "@/assets/css/common.scss"],
   styleResources: {
     scss: ["~/assets/css/_mixins.scss"]
   },
   modules: ["@nuxtjs/axios"],
+  sitemap: {
+    hostname: "https://charmnovels.com",
+    exclude: ["/novel/:novel", "/novel/**"],
+    routes: async () => {
+      try {
+        const pathData = await fetch(
+          `${process.env.PROD_API_URL}/api/novel/novel_chapter_path?site_id=${process.env.SITE_ID}`
+        );
+        const path = await pathData.json();
+        return path.data.list
+          .filter((item) => item.novel_id)
+          .map((item) => `/novel/${item.novel_id}/`);
+      } catch (e) {
+        return [];
+      }
+    }
+  },
   pwa: {
     manifest: {
       name: "CharmNovels", // 应用名称
